@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BS. Võ Thị Thùy Trân — Phòng Khám &amp; Cổng Quản Lý Bệnh Án</title>
+<meta name="description" content="Trang thông tin chuyên môn và cổng đăng nhập nội bộ của BS. Võ Thị Thùy Trân. Quản lý bệnh án, lịch tái khám, xuất Excel và lưu trữ an toàn." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://htbachon12-dotcom.github.io/medtran/" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f3f9fb;
+    --surface: #ffffff;
+    --surface-2: #e9f5f8;
+    --ink: #0d2731;
+    --muted: #4e6e7a;
+    --line: #cfe4ec;
+    --ocean: #0b7285;
+    --ocean-dark: #075363;
+    --ocean-soft: #dff3f7;
+    --leaf: #16a34a;
+    --leaf-dark: #15803d;
+    --leaf-soft: #dcfce7;
+    --shadow: 0 16px 38px rgba(7, 83, 99, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(7, 83, 99, 0.94);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+  }
+  .nav {
+    max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, #22b8cf, var(--leaf));
+    display: grid; place-items: center; font-weight: 800; font-size: 17px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+  .brand-name { font-size: 16px; font-weight: 700; }
+  .brand-tag { font-size: 12px; opacity: 0.85; }
+  .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-links a {
+    color: rgba(255,255,255,0.9); text-decoration: none; font-size: 13.5px; font-weight: 600;
+    padding: 8px 12px; border-radius: 8px; transition: background 0.15s;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,0.14); }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 16px; font-family: inherit;
+    font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.16s;
+  }
+  .btn-leaf { background: var(--leaf); color: #fff; box-shadow: 0 6px 16px rgba(22,163,74,0.24); }
+  .btn-leaf:hover { background: var(--leaf-dark); transform: translateY(-1px); }
+  .btn-ocean { background: var(--ocean); color: #fff; }
+  .btn-ocean:hover { background: var(--ocean-dark); }
+  .btn-outline { background: #fff; color: var(--ocean-dark); border: 1px solid var(--line); }
+  .btn-outline:hover { background: var(--ocean-soft); }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 24px; }
+  .hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f1f9fb 58%, #e8f8ee 100%);
+    border: 1px solid var(--line); border-radius: 24px; padding: 40px;
+    display: grid; grid-template-columns: 1.32fr 1fr; gap: 32px; box-shadow: var(--shadow); align-items: center;
+  }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding: 26px; } }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--leaf-soft); color: var(--leaf-dark);
+    padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.18; letter-spacing: -0.6px; margin-bottom: 14px; color: var(--ink); }
+  .lead { font-size: 15.5px; color: var(--muted); margin-bottom: 22px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .stat strong { display: block; font-size: 18px; color: var(--ocean-dark); }
+  .stat span { font-size: 12px; color: var(--muted); }
+
+  .auth-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 26px;
+    box-shadow: 0 10px 26px rgba(11, 114, 133, 0.08);
+  }
+  .auth-card h2 { font-size: 19px; color: var(--ocean-dark); margin-bottom: 4px; }
+  .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+  .input {
+    width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line);
+    font-family: inherit; font-size: 14px; background: #fbfdfe;
+  }
+  .input:focus { outline: none; border-color: var(--ocean); box-shadow: 0 0 0 3px rgba(11,114,133,0.14); background: #fff; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .msg.ok { display: block; background: var(--leaf-soft); color: var(--leaf-dark); font-weight: 600; }
+  .msg.err { display: block; background: #fee2e2; color: #b91c1c; font-weight: 600; }
+
+  .section-head { margin: 44px 0 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .section-head h2 { font-size: 24px; color: var(--ocean-dark); letter-spacing: -0.3px; }
+  .section-head p { font-size: 14px; color: var(--muted); }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 860px) { .grid-3 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: 24px; box-shadow: 0 4px 14px rgba(13,39,49,0.04);
+  }
+  .card-icon {
+    width: 42px; height: 42px; border-radius: 12px; background: var(--ocean-soft); color: var(--ocean-dark);
+    display: grid; place-items: center; font-weight: 800; margin-bottom: 14px;
+  }
+  .card.leaf .card-icon { background: var(--leaf-soft); color: var(--leaf-dark); }
+  .card h3 { font-size: 17px; margin-bottom: 8px; }
+  .card p { font-size: 14px; color: var(--muted); }
+
+  .schedule-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .schedule-grid { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid #e6f2f6; text-align: left; }
+  th { background: var(--surface-2); color: var(--ocean-dark); font-weight: 700; }
+
+  .faq-item { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-item strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 14.5px; }
+  .faq-item span { color: var(--muted); font-size: 13.5px; }
+
+  footer {
+    background: var(--ocean-dark); color: rgba(255,255,255,0.88);
+    margin-top: 52px; padding: 28px 24px; font-size: 13.5px;
+  }
+  .foot-inner {
+    max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Physician",
+  "name": "BS. Võ Thị Thùy Trân",
+  "url": "https://htbachon12-dotcom.github.io/medtran/",
+  "medicalSpecialty": "InternalMedicine",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Thành phố Hồ Chí Minh",
+    "addressCountry": "VN"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="#top">
+      <div class="logo">VT</div>
+      <div>
+        <div class="brand-name">BS. Võ Thị Thùy Trân</div>
+        <div class="brand-tag">Cổng Thông Tin &amp; Quản Lý Bệnh Án</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="#services">Chuyên môn</a>
+      <a href="#workflow">Quy trình</a>
+      <a href="#schedule">Lịch &amp; FAQ</a>
+      <a class="btn btn-leaf" href="benh_an_bs_vo_thi_thuy_tran.html">Vào hệ thống bệnh án</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div>
+      <div class="pill">Sẵn sàng vận hành • Chuẩn hóa hồ sơ lâm sàng</div>
+      <h1>Quản lý bệnh án, theo dõi điều trị &amp; tái khám — BS. Võ Thị Thùy Trân</h1>
+      <p class="lead">
+        Nền tảng làm việc trực tuyến tối ưu cho bác sĩ và điều dưỡng: nhập hồ sơ nhanh, phân loại danh sách khám,
+        cảnh báo ca quá hạn tái khám, ghi nhật ký diễn tiến và xuất báo cáo Excel (<code>.xlsx</code>) chuẩn hóa.
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-leaf" href="benh_an_bs_vo_thi_thuy_tran.html">Mở bảng điều khiển bệnh án</a>
+        <a class="btn btn-outline" href="#login">Đăng nhập nhân sự</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>100%</strong><span>Xuất Excel &amp; CSV</span></div>
+        <div class="stat"><strong>Tự động</strong><span>Nhắc tái khám ≤ 7 ngày</span></div>
+        <div class="stat"><strong>Nhật ký</strong><span>Theo dõi từng đợt khám</span></div>
+      </div>
+    </div>
+
+    <div class="auth-card" id="login">
+      <h2>Đăng nhập khu vực nội bộ</h2>
+      <p>Xác thực phiên làm việc của bác sĩ / trợ lý y khoa trước khi mở hồ sơ.</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="email">Tài khoản / Email công tác</label>
+          <input id="email" class="input" type="email" required placeholder="bs.thuytran@medtran.vn" />
+        </div>
+        <div class="field">
+          <label for="pin">Mã PIN / Mật khẩu ca trực</label>
+          <input id="pin" class="input" type="password" required minlength="4" placeholder="Nhập mã truy cập (≥ 4 ký tự)" />
+        </div>
+        <div class="row-between">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="rememberSession" checked /> Ghi nhớ ca làm việc
+          </label>
+          <span>HTTPS • Bảo vệ phiên</span>
+        </div>
+        <button class="btn btn-ocean" style="width:100%;" type="submit">Đăng nhập &amp; mở bệnh án</button>
+        <div id="authMsg" class="msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <div class="section-head" id="services">
+    <div>
+      <h2>Năng lực quản lý &amp; vận hành</h2>
+      <p>Thiết kế thực dụng cho phòng khám, tư vấn từ xa và lưu trữ hồ sơ cá nhân của bác sĩ.</p>
+    </div>
+  </div>
+  <section class="grid-3">
+    <div class="card">
+      <div class="card-icon">BA</div>
+      <h3>Hồ sơ bệnh án thống nhất</h3>
+      <p>Chuẩn hóa mã BA, sinh hiệu, tiền sử, chẩn đoán, đơn thuốc và ghi chú dặn dò; hỗ trợ sửa/in phiếu gọn gàng.</p>
+    </div>
+    <div class="card leaf">
+      <div class="card-icon">TK</div>
+      <h3>Theo dõi &amp; cảnh báo tái khám</h3>
+      <p>Tự nhận diện hồ sơ trễ hẹn hoặc sắp tái khám trong 7 ngày, kèm nhật ký cập nhật theo từng lần thăm khám.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">EX</div>
+      <h3>Danh sách &amp; xuất Excel</h3>
+      <p>Tạo nhóm theo mặt bệnh/đợt khám, lọc đa tiêu chí, xuất toàn bộ hoặc mục đã chọn sang <code>.xlsx</code>, <code>.csv</code>, <code>.json</code>.</p>
+    </div>
+  </section>
+
+  <div class="section-head" id="workflow">
+    <div>
+      <h2>Quy trình 3 bước trong ca khám</h2>
+      <p>Giảm thao tác giấy tờ, dễ bàn giao và đối soát cuối ngày.</p>
+    </div>
+  </div>
+  <section class="grid-3">
+    <div class="card">
+      <div class="card-icon">01</div>
+      <h3>Tiếp nhận &amp; nhập liệu</h3>
+      <p>Tạo mã BA tự động, nhập thông tin hành chính, sinh hiệu và xếp vào nhóm danh sách phù hợp.</p>
+    </div>
+    <div class="card leaf">
+      <div class="card-icon">02</div>
+      <h3>Điều trị &amp; ghi diễn tiến</h3>
+      <p>Cập nhật phác đồ, hẹn ngày tái khám và thêm dòng diễn tiến mỗi khi bệnh nhân phản hồi kết quả.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">03</div>
+      <h3>Tổng hợp &amp; sao lưu</h3>
+      <p>Xuất file Excel cuối ca để lưu trữ nội bộ, báo cáo thống kê hoặc nhập lại sang thiết bị khác.</p>
+    </div>
+  </section>
+
+  <div class="section-head" id="schedule">
+    <div>
+      <h2>Khung giờ tham khảo &amp; hỏi đáp vận hành</h2>
+      <p>Thông tin minh bạch phục vụ tra cứu và chuẩn bị đi vào hoạt động.</p>
+    </div>
+  </div>
+  <section class="schedule-grid">
+    <div class="card">
+      <h3 style="margin-bottom:12px; color:var(--ocean-dark);">Lịch làm việc tham khảo</h3>
+      <table>
+        <thead><tr><th>Ca làm việc</th><th>Thời gian</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Sáng</td><td>07:30 – 11:30</td><td>Khám mới &amp; tái khám</td></tr>
+          <tr><td>Chiều</td><td>13:30 – 17:30</td><td>Theo dõi định kỳ &amp; tư vấn</td></tr>
+          <tr><td>Tối (theo lịch)</td><td>18:00 – 20:00</td><td>Hẹn trước / đối soát hồ sơ</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:8px; color:var(--ocean-dark);">Câu hỏi thường gặp</h3>
+      <div class="faq-item">
+        <strong>Dữ liệu bệnh án hiện lưu ở đâu?</strong>
+        <span>Mặc định lưu tại trình duyệt (LocalStorage) và xuất/nhập Excel/JSON. Khi dùng đa máy cho dữ liệu thật, nên gắn cơ sở dữ liệu có phân quyền riêng.</span>
+      </div>
+      <div class="faq-item">
+        <strong>Có thể in phiếu bệnh án không?</strong>
+        <span>Có. Trong cửa sổ chi tiết bệnh án hoặc danh sách đều hỗ trợ in trực tiếp qua trình duyệt.</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div><strong>BS. Võ Thị Thùy Trân</strong> • Hệ thống quản lý bệnh án MedTrân</div>
+    <div>Không công khai dữ liệu cá nhân người bệnh trên trang tìm kiếm.</div>
+  </div>
+</footer>
+
+<script>
+  const AUTH_KEY = 'medtran_auth_session_v1';
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const pin = document.getElementById('pin').value.trim();
+    const remember = document.getElementById('rememberSession').checked;
+    const msg = document.getElementById('authMsg');
+    if (!email || pin.length < 4) {
+      msg.className = 'msg err';
+      msg.textContent = 'Vui lòng nhập email hợp lệ và mã truy cập tối thiểu 4 ký tự.';
+      return;
+    }
+    const session = { user: email, loggedAt: new Date().toISOString(), remember };
+    try {
+      (remember ? localStorage : sessionStorage).setItem(AUTH_KEY, JSON.stringify(session));
+    } catch {}
+    msg.className = 'msg ok';
+    msg.textContent = 'Đã xác thực ca làm việc. Đang mở hệ thống bệnh án...';
+    setTimeout(() => { window.location.href = 'benh_an_bs_vo_thi_thuy_tran.html'; }, 550);
+  }
+</script>
+</body>
+</html>

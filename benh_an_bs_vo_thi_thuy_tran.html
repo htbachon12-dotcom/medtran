@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MedTrân Pro — Quản lý Bệnh án BS. Võ Thị Thùy Trân</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #f3f9fb; --surface: #ffffff; --surface-2: #e9f5f8;
+    --ink: #0d2731; --muted: #4e6e7a; --line: #cfe4ec;
+    --ocean: #0b7285; --ocean-dark: #075363; --ocean-soft: #dff3f7;
+    --leaf: #16a34a; --leaf-dark: #15803d; --leaf-soft: #dcfce7;
+    --amber: #d97706; --amber-soft: #fef3c7;
+    --danger: #dc2626; --danger-soft: #fee2e2;
+    --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
+    --shadow: 0 8px 24px rgba(7,83,99,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: linear-gradient(120deg, var(--ocean-dark) 0%, var(--ocean) 65%, var(--leaf-dark) 145%);
+    color: #fff; box-shadow: 0 4px 16px rgba(7,83,99,0.2);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 13px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3); display: grid; place-items: center; font-weight: 800; font-size: 17px;
+  }
+  .brand-title { font-size: 16.5px; font-weight: 700; }
+  .brand-sub { font-size: 12px; opacity: 0.9; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #86efac; display: inline-block; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    border: 1px solid transparent; border-radius: var(--radius-sm); padding: 8px 13px;
+    font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: all 0.15s;
+  }
+  .btn-leaf { background: var(--leaf); color: #fff; }
+  .btn-leaf:hover { background: var(--leaf-dark); }
+  .btn-ocean { background: var(--ocean); color: #fff; }
+  .btn-ocean:hover { background: var(--ocean-dark); }
+  .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.28); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+  .btn-outline { background: #fff; color: var(--ink); border-color: var(--line); }
+  .btn-outline:hover { background: var(--ocean-soft); border-color: var(--ocean); color: var(--ocean-dark); }
+  .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .container { max-width: 1360px; width: 100%; margin: 0 auto; padding: 20px; flex: 1; }
+  .nav-tabs {
+    display: flex; gap: 8px; margin-bottom: 18px; background: var(--surface);
+    padding: 6px; border-radius: var(--radius-md); border: 1px solid var(--line); overflow-x: auto;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--muted); font-family: inherit;
+    font-size: 13.5px; font-weight: 600; padding: 9px 15px; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap;
+  }
+  .tab-btn.active { background: linear-gradient(135deg, var(--ocean), var(--leaf)); color: #fff; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+    padding: 16px 18px; position: relative; overflow: hidden;
+  }
+  .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: var(--ocean); }
+  .kpi.leaf::before { background: var(--leaf); }
+  .kpi.amber::before { background: var(--amber); }
+  .kpi.teal::before { background: linear-gradient(90deg, var(--ocean), var(--leaf)); }
+  .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 28px; font-weight: 800; margin: 3px 0; }
+  .kpi-hint { font-size: 12px; color: var(--muted); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 6px rgba(13,39,49,0.03);
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .card-sub { font-size: 12.5px; color: var(--muted); }
+
+  .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 960px) { .toolbar { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .toolbar { grid-template-columns: 1fr; } }
+
+  .input, .select, .textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 13.5px; color: var(--ink); background: #fff;
+  }
+  .textarea { min-height: 76px; resize: vertical; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--surface-2); color: var(--ocean-dark); font-weight: 700; text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid #ebf4f7; vertical-align: middle; }
+  tbody tr:hover { background: #f6fbfd; }
+
+  .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .badge-ocean { background: var(--ocean-soft); color: var(--ocean-dark); }
+  .badge-leaf { background: var(--leaf-soft); color: var(--leaf-dark); }
+  .badge-amber { background: var(--amber-soft); color: #92400e; }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+  .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 820px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.span-2 { grid-column: span 2; }
+  .field.span-3 { grid-column: span 3; }
+  @media (max-width: 820px) { .field.span-3 { grid-column: span 2; } }
+  @media (max-width: 520px) { .field.span-2, .field.span-3 { grid-column: span 1; } }
+  .field label { font-size: 12.5px; font-weight: 600; }
+
+  .dash-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  @media (max-width: 960px) { .dash-grid { grid-template-columns: 1fr; } }
+  .bar-row { display: grid; grid-template-columns: 155px 1fr 44px; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+  .bar-track { height: 11px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ocean), var(--leaf)); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(13,39,49,0.5); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: var(--radius-lg); width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; background: var(--surface-2); }
+  .modal-body { padding: 20px; }
+  .modal-foot { padding: 14px 20px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; background: #fafdfe; }
+  .detail-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-bottom: 14px; font-size: 13.5px; }
+  .detail-box { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 10px; font-size: 13.5px; }
+  .detail-box-title { font-size: 11.5px; font-weight: 700; color: var(--ocean-dark); text-transform: uppercase; margin-bottom: 4px; }
+  .history-item { border-left: 3px solid var(--leaf); background: #f5fcf7; padding: 9px 12px; border-radius: 0 8px 8px 0; margin-bottom: 8px; font-size: 13px; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff;
+    padding: 11px 16px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 500;
+    transform: translateY(80px); opacity: 0; transition: all 0.25s; z-index: 90; border-left: 4px solid var(--leaf);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  footer { text-align: center; padding: 14px 20px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); background: #fff; }
+  @media print { .topbar, .nav-tabs, .toolbar, .btn, .no-print, footer { display: none !important; } body { background: #fff; } .card { border: none; padding: 0; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">VT</div>
+      <div>
+        <div class="brand-title">MedTrân Pro — BS. Võ Thị Thùy Trân</div>
+        <div class="brand-sub"><span class="dot"></span> <span id="sessionLabel">Phiên làm việc nội bộ</span> • <span id="backupStatus">Chưa sao lưu hôm nay</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="index.html">Trang cổng</a>
+      <button class="btn btn-leaf" onclick="openFormModal()">+ Nhập bệnh án</button>
+      <button class="btn btn-ghost" onclick="exportExcel()">Xuất Excel (.xlsx)</button>
+      <button class="btn btn-ghost" onclick="exportBackupJSON()">Sao lưu JSON</button>
+      <label class="btn btn-ghost" style="cursor:pointer;">
+        Nhập dữ liệu
+        <input type="file" id="importFileInput" accept=".json,.csv,.xlsx" style="display:none" onchange="handleImportFile(event)" />
+      </label>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="records" onclick="switchTab('records')">Danh sách &amp; Tra cứu</button>
+    <button class="tab-btn" data-tab="followup" onclick="switchTab('followup')">Theo dõi &amp; Tái khám</button>
+    <button class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard')">Thống kê</button>
+    <button class="tab-btn" data-tab="lists" onclick="switchTab('lists')">Nhóm danh sách &amp; Sao lưu</button>
+  </nav>
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Tổng số bệnh án</div><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-hint">Hồ sơ đang quản lý</div></div>
+    <div class="kpi leaf"><div class="kpi-label">Đang điều trị</div><div class="kpi-val" id="kpiActive">0</div><div class="kpi-hint">Cần theo dõi diễn tiến</div></div>
+    <div class="kpi amber"><div class="kpi-label">Tái khám ≤ 7 ngày / Trễ</div><div class="kpi-val" id="kpiFollowup">0</div><div class="kpi-hint">Ưu tiên gọi nhắc</div></div>
+    <div class="kpi teal"><div class="kpi-label">Đã ổn định</div><div class="kpi-val" id="kpiStable">0</div><div class="kpi-hint">Hoàn tất đợt điều trị</div></div>
+  </section>
+
+  <section id="tab-records" class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Danh sách &amp; Tra cứu bệnh án</div>
+        <div class="card-sub">Tìm theo mã BA, họ tên, SĐT, chẩn đoán; tích chọn để xuất danh sách Excel riêng</div>
+      </div>
+      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="exportSelectedExcel()">Xuất mục đã chọn (.xlsx)</button>
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">Xuất CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">In danh sách</button>
+        <button class="btn btn-danger-soft btn-sm" onclick="clearAllRecords()">Xóa toàn bộ hồ sơ</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchInput" class="input" type="text" placeholder="Tra cứu: mã BA, tên, SĐT, chẩn đoán..." oninput="renderAll()" />
+      <select id="statusFilter" class="select" onchange="renderAll()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="Đang điều trị">Đang điều trị</option>
+        <option value="Tái khám">Tái khám</option>
+        <option value="Ổn định">Ổn định</option>
+        <option value="Chuyển tuyến">Chuyển tuyến</option>
+      </select>
+      <select id="groupFilter" class="select" onchange="renderAll()"><option value="">Tất cả nhóm danh sách</option></select>
+      <select id="followupFilter" class="select" onchange="renderAll()">
+        <option value="">Mọi lịch hẹn</option>
+        <option value="overdue">Quá hạn tái khám</option>
+        <option value="soon">Sắp tái khám (≤ 7 ngày)</option>
+      </select>
+      <button class="btn btn-outline" onclick="clearFilters()">Xóa lọc</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px;"><input type="checkbox" id="checkAll" onchange="toggleCheckAll(this)" /></th>
+            <th>Mã BA</th><th>Bệnh nhân</th><th>Nhóm DS</th><th>Chẩn đoán</th>
+            <th>Ngày khám</th><th>Tái khám</th><th>Trạng thái</th><th class="no-print">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-followup" class="card" style="display:none;">
+    <div class="card-head">
+      <div><div class="card-title">Theo dõi bệnh &amp; Lịch tái khám</div><div class="card-sub">Sắp xếp theo mức độ ưu tiên thời gian hẹn</div></div>
+      <button class="btn btn-ocean btn-sm" onclick="exportFollowupExcel()">Xuất DS tái khám (.xlsx)</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ưu tiên</th><th>Mã BA</th><th>Bệnh nhân</th><th>SĐT</th><th>Chẩn đoán</th><th>Tái khám</th><th>Diễn tiến gần nhất</th><th>Thao tác</th></tr></thead>
+        <tbody id="followupTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-dashboard" style="display:none;">
+    <div class="dash-grid">
+      <div class="card"><div class="card-title" style="margin-bottom:12px;">Phân bố theo mặt bệnh / chẩn đoán</div><div id="diagnosisBars"></div></div>
+      <div class="card"><div class="card-title" style="margin-bottom:12px;">Phân bố theo trạng thái điều trị</div><div id="statusBars"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-lists" style="display:none;">
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:4px;">Tạo nhóm danh sách bệnh án</div>
+        <div class="card-sub" style="margin-bottom:12px;">Phân nhóm theo đợt khám hoặc chuyên đề riêng</div>
+        <div style="display:flex; gap:8px;">
+          <input id="newGroupName" class="input" type="text" placeholder="VD: Tim mạch đợt 12/2026" />
+          <button class="btn btn-leaf" onclick="addGroup()">Thêm</button>
+        </div>
+        <div id="groupChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:4px;">Vận hành &amp; sao lưu dữ liệu</div>
+        <div class="card-sub" style="margin-bottom:12px;">Khuyến nghị xuất JSON/Excel cuối mỗi ngày làm việc</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ocean" onclick="exportBackupJSON()">Tải bản sao lưu JSON</button>
+          <button class="btn btn-outline" onclick="loadSampleOnce()">Nạp 4 hồ sơ mẫu để kiểm thử</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="formModal" class="modal-backdrop" onclick="if(event.target.id==='formModal')closeModal('formModal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head"><strong id="formModalTitle">Nhập bệnh án mới</strong><button class="btn btn-outline btn-sm" onclick="closeModal('formModal')">Đóng</button></div>
+    <form onsubmit="saveRecord(event)">
+      <div class="modal-body">
+        <input type="hidden" id="recId" />
+        <div class="form-grid">
+          <div class="field"><label>Mã bệnh án *</label><input id="recCode" class="input" required /></div>
+          <div class="field"><label>Họ và tên *</label><input id="recName" class="input" required /></div>
+          <div class="field"><label>Năm sinh / Tuổi</label><input id="recDob" class="input" placeholder="1985 (41t)" /></div>
+          <div class="field"><label>Giới tính</label><select id="recGender" class="select"><option>Nữ</option><option>Nam</option><option>Khác</option></select></div>
+          <div class="field"><label>Số điện thoại</label><input id="recPhone" class="input" placeholder="09xx xxx xxx" /></div>
+          <div class="field"><label>Nhóm danh sách</label><select id="recGroup" class="select"></select></div>
+          <div class="field"><label>Ngày khám *</label><input id="recVisitDate" class="input" type="date" required /></div>
+          <div class="field"><label>Ngày tái khám</label><input id="recFollowupDate" class="input" type="date" /></div>
+          <div class="field"><label>Trạng thái</label><select id="recStatus" class="select"><option>Đang điều trị</option><option>Tái khám</option><option>Ổn định</option><option>Chuyển tuyến</option></select></div>
+          <div class="field span-2"><label>Chẩn đoán chính *</label><input id="recDiagnosis" class="input" required /></div>
+          <div class="field"><label>Sinh hiệu</label><input id="recVitals" class="input" placeholder="120/80 mmHg, 75 bpm, 98%" /></div>
+          <div class="field span-3"><label>Triệu chứng &amp; Tiền sử</label><textarea id="recSymptoms" class="textarea"></textarea></div>
+          <div class="field span-3"><label>Hướng điều trị / Đơn thuốc</label><textarea id="recTreatment" class="textarea"></textarea></div>
+          <div class="field span-3"><label>Ghi chú theo dõi</label><input id="recNote" class="input" /></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('formModal')">Hủy</button>
+        <button type="submit" class="btn btn-leaf">Lưu bệnh án</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="detailModal" class="modal-backdrop" onclick="if(event.target.id==='detailModal')closeModal('detailModal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <strong id="detailTitle">Chi tiết bệnh án</strong>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">In phiếu</button>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">Đóng</button>
+      </div>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<footer>MedTrân Pro — <strong>BS. Võ Thị Thùy Trân</strong> • Lưu trữ cục bộ trình duyệt (khuyến nghị sao lưu JSON/Excel định kỳ).</footer>
+
+<script>
+const STORAGE_KEY = 'medtran_pro_records_v1';
+const GROUPS_KEY = 'medtran_pro_groups_v1';
+const BACKUP_KEY = 'medtran_pro_last_backup_v1';
+const AUTH_KEY = 'medtran_auth_session_v1';
+const DEFAULT_GROUPS = ['Khám tổng quát', 'Tim mạch - Huyết áp', 'Nội tiết - Chuyển hóa', 'Theo dõi định kỳ'];
+
+let records = [];
+let groups = [];
+let selectedIds = new Set();
+
+function todayStr(offset = 0) {
+  const d = new Date(); d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.remove('show'), 2500);
+}
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const now = new Date(todayStr(0) + 'T00:00:00');
+  const tgt = new Date(dateStr + 'T00:00:00');
+  return Math.round((tgt - now) / 86400000);
+}
+function statusBadge(st) {
+  const cls = {'Ổn định':'badge-leaf','Đang điều trị':'badge-ocean','Tái khám':'badge-amber','Chuyển tuyến':'badge-danger'}[st] || 'badge-ocean';
+  return `<span class="badge ${cls}">${escapeHtml(st)}</span>`;
+}
+function loadState() {
+  try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { records = []; }
+  try { groups = JSON.parse(localStorage.getItem(GROUPS_KEY) || 'null') || [...DEFAULT_GROUPS]; } catch { groups = [...DEFAULT_GROUPS]; }
+  try {
+    const rawAuth = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
+    if (rawAuth) {
+      const a = JSON.parse(rawAuth);
+      if (a.user) document.getElementById('sessionLabel').textContent = 'Ca trực: ' + a.user;
+    }
+  } catch {}
+  const lastB = localStorage.getItem(BACKUP_KEY);
+  if (lastB) document.getElementById('backupStatus').textContent = 'Sao lưu gần nhất: ' + lastB;
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  localStorage.setItem(GROUPS_KEY, JSON.stringify(groups));
+}
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  ['records','followup','dashboard','lists'].forEach(id => {
+    document.getElementById('tab-' + id).style.display = (id === tab) ? '' : 'none';
+  });
+  renderAll();
+}
+function populateGroups() {
+  const gf = document.getElementById('groupFilter');
+  const rf = document.getElementById('recGroup');
+  const curG = gf.value;
+  gf.innerHTML = '<option value="">Tất cả nhóm danh sách</option>' + groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+  gf.value = curG;
+  const curR = rf.value;
+  rf.innerHTML = groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+  if (groups.includes(curR)) rf.value = curR;
+  const chips = document.getElementById('groupChips');
+  if (chips) chips.innerHTML = groups.map(g => `<span class="badge badge-ocean" style="padding:6px 12px;">${escapeHtml(g)} (${records.filter(r=>r.group===g).length})</span>`).join('');
+}
+function addGroup() {
+  const inp = document.getElementById('newGroupName');
+  const val = inp.value.trim();
+  if (!val) return;
+  if (!groups.includes(val)) { groups.push(val); saveState(); populateGroups(); showToast('Đã thêm nhóm: ' + val); }
+  inp.value = '';
+}
+function getFiltered() {
+  const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+  const st = document.getElementById('statusFilter')?.value || '';
+  const gr = document.getElementById('groupFilter')?.value || '';
+  const fu = document.getElementById('followupFilter')?.value || '';
+  return records.filter(r => {
+    if (st && r.status !== st) return false;
+    if (gr && r.group !== gr) return false;
+    if (fu) {
+      const d = daysUntil(r.followupDate);
+      if (fu === 'overdue' && (d === null || d >= 0)) return false;
+      if (fu === 'soon' && (d === null || d < 0 || d > 7)) return false;
+    }
+    if (q && ![r.code,r.name,r.phone,r.diagnosis,r.group,r.note].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function clearFilters() {
+  ['searchInput','statusFilter','groupFilter','followupFilter'].forEach(id => document.getElementById(id).value = '');
+  renderAll();
+}
+function renderAll() {
+  populateGroups();
+  document.getElementById('kpiTotal').textContent = records.length;
+  document.getElementById('kpiActive').textContent = records.filter(r=>r.status==='Đang điều trị').length;
+  document.getElementById('kpiStable').textContent = records.filter(r=>r.status==='Ổn định').length;
+  document.getElementById('kpiFollowup').textContent = records.filter(r=>{ const d=daysUntil(r.followupDate); return d!==null && d<=7; }).length;
+
+  const list = getFiltered();
+  const tb = document.getElementById('recordsTbody');
+  if (!list.length) {
+    tb.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:34px;color:var(--muted);">Chưa có hồ sơ nào phù hợp. Bấm <strong>+ Nhập bệnh án</strong> để bắt đầu.</td></tr>`;
+  } else {
+    tb.innerHTML = list.map(r => {
+      const d = daysUntil(r.followupDate);
+      let fu = escapeHtml(r.followupDate || '—');
+      if (d !== null && d < 0) fu += ` <span class="badge badge-danger">Trễ ${Math.abs(d)}n</span>`;
+      else if (d !== null && d <= 7) fu += ` <span class="badge badge-amber">${d===0?'Hôm nay':'Còn '+d+'n'}</span>`;
+      return `<tr>
+        <td><input type="checkbox" ${selectedIds.has(r.id)?'checked':''} onchange="selectedIds[this.checked?'add':'delete']('${r.id}')" /></td>
+        <td><strong>${escapeHtml(r.code)}</strong></td>
+        <td><div><strong>${escapeHtml(r.name)}</strong></div><div style="font-size:11.5px;color:var(--muted);">${escapeHtml(r.gender)} • ${escapeHtml(r.dob||'')} • ${escapeHtml(r.phone||'')}</div></td>
+        <td><span class="badge badge-ocean">${escapeHtml(r.group||'')}</span></td>
+        <td>${escapeHtml(r.diagnosis)}</td>
+        <td>${escapeHtml(r.visitDate||'')}</td><td>${fu}</td><td>${statusBadge(r.status)}</td>
+        <td class="no-print" style="white-space:nowrap;">
+          <button class="btn btn-outline btn-sm" onclick="openDetail('${r.id}')">Xem</button>
+          <button class="btn btn-outline btn-sm" onclick="openFormModal('${r.id}')">Sửa</button>
+          <button class="btn btn-danger-soft btn-sm" onclick="deleteRecord('${r.id}')">Xóa</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  const ftb = document.getElementById('followupTbody');
+  const fItems = records.map(r=>({r,d:daysUntil(r.followupDate)})).filter(x=>x.d!==null||x.r.status==='Đang điều trị'||x.r.status==='Tái khám').sort((a,b)=>(a.d??9999)-(b.d??9999));
+  ftb.innerHTML = fItems.length ? fItems.map(({r,d}) => {
+    const prio = d!==null&&d<0 ? `<span class="badge badge-danger">Trễ ${Math.abs(d)}n</span>` : (d!==null&&d<=7 ? `<span class="badge badge-amber">${d===0?'Hôm nay':'Còn '+d+'n'}</span>` : `<span class="badge badge-leaf">Bình thường</span>`);
+    const last = (r.logs&&r.logs.length) ? r.logs[r.logs.length-1].text : (r.note||'—');
+    return `<tr><td>${prio}</td><td><strong>${escapeHtml(r.code)}</strong></td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.phone||'—')}</td><td>${escapeHtml(r.diagnosis)}</td><td>${escapeHtml(r.followupDate||'—')}</td><td>${escapeHtml(last)}</td><td><button class="btn btn-ocean btn-sm" onclick="openDetail('${r.id}')">Cập nhật</button></td></tr>`;
+  }).join('') : `<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted);">Chưa có lịch tái khám.</td></tr>`;
+
+  const diagMap={}, stMap={};
+  records.forEach(r => {
+    const dk = (r.diagnosis||'Chưa rõ').split(',')[0].trim();
+    diagMap[dk]=(diagMap[dk]||0)+1; stMap[r.status||'Đang điều trị']=(stMap[r.status||'Đang điều trị']||0)+1;
+  });
+  const maxD = Math.max(1,...Object.values(diagMap));
+  document.getElementById('diagnosisBars').innerHTML = Object.entries(diagMap).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><span>${escapeHtml(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${v/maxD*100}%"></div></div><strong>${v}</strong></div>`).join('') || '<div style="color:var(--muted);font-size:13px;">Chưa có dữ liệu</div>';
+  const maxS = Math.max(1,...Object.values(stMap));
+  document.getElementById('statusBars').innerHTML = Object.entries(stMap).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><span>${escapeHtml(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${v/maxS*100}%"></div></div><strong>${v}</strong></div>`).join('') || '<div style="color:var(--muted);font-size:13px;">Chưa có dữ liệu</div>';
+}
+function toggleCheckAll(el) {
+  const list = getFiltered();
+  if (el.checked) list.forEach(r=>selectedIds.add(r.id)); else list.forEach(r=>selectedIds.delete(r.id));
+  renderAll();
+}
+function openFormModal(editId=null) {
+  populateGroups();
+  const r = editId ? records.find(x=>x.id===editId) : null;
+  document.getElementById('formModalTitle').textContent = r ? 'Cập nhật bệnh án — ' + r.code : 'Nhập bệnh án mới';
+  document.getElementById('recId').value = r ? r.id : '';
+  document.getElementById('recCode').value = r ? r.code : `BA-${new Date().getFullYear()}-${String(records.length+1).padStart(3,'0')}`;
+  document.getElementById('recName').value = r ? r.name : '';
+  document.getElementById('recDob').value = r ? r.dob : '';
+  document.getElementById('recGender').value = r ? r.gender : 'Nữ';
+  document.getElementById('recPhone').value = r ? r.phone : '';
+  document.getElementById('recGroup').value = r ? r.group : groups[0] || '';
+  document.getElementById('recVisitDate').value = r ? r.visitDate : todayStr(0);
+  document.getElementById('recFollowupDate').value = r ? r.followupDate : todayStr(14);
+  document.getElementById('recStatus').value = r ? r.status : 'Đang điều trị';
+  document.getElementById('recDiagnosis').value = r ? r.diagnosis : '';
+  document.getElementById('recVitals').value = r ? r.vitals : '';
+  document.getElementById('recSymptoms').value = r ? r.symptoms : '';
+  document.getElementById('recTreatment').value = r ? r.treatment : '';
+  document.getElementById('recNote').value = r ? r.note : '';
+  document.getElementById('formModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function saveRecord(e) {
+  e.preventDefault();
+  const id = document.getElementById('recId').value;
+  const payload = {
+    id: id || ('rec-' + Date.now()),
+    code: document.getElementById('recCode').value.trim(),
+    name: document.getElementById('recName').value.trim(),
+    dob: document.getElementById('recDob').value.trim(),
+    gender: document.getElementById('recGender').value,
+    phone: document.getElementById('recPhone').value.trim(),
+    group: document.getElementById('recGroup').value,
+    visitDate: document.getElementById('recVisitDate').value,
+    followupDate: document.getElementById('recFollowupDate').value,
+    status: document.getElementById('recStatus').value,
+    diagnosis: document.getElementById('recDiagnosis').value.trim(),
+    vitals: document.getElementById('recVitals').value.trim(),
+    symptoms: document.getElementById('recSymptoms').value.trim(),
+    treatment: document.getElementById('recTreatment').value.trim(),
+    note: document.getElementById('recNote').value.trim()
+  };
+  if (id) {
+    const idx = records.findIndex(x=>x.id===id);
+    if (idx>=0) { payload.logs = records[idx].logs||[]; records[idx] = payload; }
+    showToast('Đã cập nhật ' + payload.code);
+  } else {
+    payload.logs = [{ date: todayStr(0), text: 'Tạo hồ sơ bệnh án.' }];
+    records.unshift(payload);
+    showToast('Đã lưu ' + payload.code);
+  }
+  saveState(); closeModal('formModal'); renderAll();
+}
+function deleteRecord(id) {
+  const r = records.find(x=>x.id===id);
+  if (!r || !confirm(`Xóa bệnh án ${r.code} - ${r.name}?`)) return;
+  records = records.filter(x=>x.id!==id); selectedIds.delete(id);
+  saveState(); renderAll(); showToast('Đã xóa ' + r.code);
+}
+function clearAllRecords() {
+  if (!records.length || !confirm('Xóa toàn bộ hồ sơ đang lưu trên trình duyệt? Nên sao lưu JSON/Excel trước.')) return;
+  records = []; selectedIds.clear(); saveState(); renderAll(); showToast('Đã xóa toàn bộ hồ sơ');
+}
+function openDetail(id) {
+  const r = records.find(x=>x.id===id); if (!r) return;
+  document.getElementById('detailTitle').textContent = `Hồ sơ ${r.code} — ${r.name}`;
+  const logs = (r.logs||[]).slice().reverse().map(l=>`<div class="history-item"><strong>${escapeHtml(l.date)}</strong>: ${escapeHtml(l.text)}</div>`).join('') || '<div style="color:var(--muted);font-size:13px;">Chưa có diễn tiến.</div>';
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-meta">
+      <div><strong>Mã BA:</strong> ${escapeHtml(r.code)}</div><div><strong>Trạng thái:</strong> ${statusBadge(r.status)}</div>
+      <div><strong>Họ tên:</strong> ${escapeHtml(r.name)} (${escapeHtml(r.gender)}, ${escapeHtml(r.dob||'—')})</div><div><strong>SĐT:</strong> ${escapeHtml(r.phone||'—')}</div>
+      <div><strong>Nhóm:</strong> ${escapeHtml(r.group||'—')}</div><div><strong>Khám / Tái khám:</strong> ${escapeHtml(r.visitDate||'—')} / ${escapeHtml(r.followupDate||'—')}</div>
+      <div style="grid-column:span 2;"><strong>Sinh hiệu:</strong> ${escapeHtml(r.vitals||'—')}</div>
+    </div>
+    <div class="detail-box"><div class="detail-box-title">Chẩn đoán</div>${escapeHtml(r.diagnosis)}</div>
+    <div class="detail-box"><div class="detail-box-title">Triệu chứng &amp; Tiền sử</div>${escapeHtml(r.symptoms||'—')}</div>
+    <div class="detail-box"><div class="detail-box-title">Điều trị / Đơn thuốc</div>${escapeHtml(r.treatment||'—')}</div>
+    <div class="detail-box"><div class="detail-box-title">Ghi chú</div>${escapeHtml(r.note||'—')}</div>
+    <div style="margin-top:14px;">
+      <div class="detail-box-title" style="margin-bottom:6px;">Nhật ký theo dõi diễn tiến</div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;"><input id="newLogInput" class="input" placeholder="Ghi nhận diễn tiến mới..." /><button class="btn btn-leaf" onclick="addLog('${r.id}')">Lưu</button></div>
+      ${logs}
+    </div>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+function addLog(id) {
+  const inp = document.getElementById('newLogInput'); const txt = inp.value.trim(); if (!txt) return;
+  const r = records.find(x=>x.id===id); if (!r) return;
+  r.logs = r.logs || []; r.logs.push({ date: todayStr(0), text: txt });
+  saveState(); openDetail(id); renderAll(); showToast('Đã thêm diễn tiến');
+}
+function toRows(list) {
+  return list.map(r => ({
+    'Mã bệnh án': r.code, 'Họ và tên': r.name, 'Năm sinh / Tuổi': r.dob||'', 'Giới tính': r.gender||'',
+    'Số điện thoại': r.phone||'', 'Nhóm danh sách': r.group||'', 'Ngày khám': r.visitDate||'',
+    'Ngày tái khám': r.followupDate||'', 'Trạng thái': r.status||'', 'Chẩn đoán': r.diagnosis||'',
+    'Sinh hiệu': r.vitals||'', 'Triệu chứng & Tiền sử': r.symptoms||'', 'Điều trị / Đơn thuốc': r.treatment||'',
+    'Ghi chú': r.note||'', 'Bác sĩ phụ trách': 'BS. Võ Thị Thùy Trân'
+  }));
+}
+function exportExcel(custom=null, fname=null) {
+  const list = custom || getFiltered(); if (!list.length) return showToast('Không có dữ liệu để xuất');
+  const ws = XLSX.utils.json_to_sheet(toRows(list));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'BenhAn');
+  XLSX.writeFile(wb, fname || `BenhAn_BS_VoThiThuyTran_${todayStr(0)}.xlsx`);
+  markBackup(); showToast(`Đã xuất ${list.length} bệnh án`);
+}
+function exportSelectedExcel() {
+  if (!selectedIds.size) return showToast('Hãy tích chọn ít nhất 1 bệnh án');
+  exportExcel(records.filter(r=>selectedIds.has(r.id)), `BenhAn_DaChon_${todayStr(0)}.xlsx`);
+}
+function exportFollowupExcel() {
+  exportExcel(records.filter(r=>{const d=daysUntil(r.followupDate); return d!==null&&d<=7;}), `TaiKham_${todayStr(0)}.xlsx`);
+}
+function exportCSV() {
+  const list = getFiltered(); if (!list.length) return showToast('Không có dữ liệu');
+  const ws = XLSX.utils.json_to_sheet(toRows(list));
+  const blob = new Blob(['\uFEFF' + XLSX.utils.sheet_to_csv(ws)], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `BenhAn_BS_VoThiThuyTran_${todayStr(0)}.csv`; a.click();
+  markBackup(); showToast('Đã xuất CSV');
+}
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), doctor: 'BS. Võ Thị Thùy Trân', groups, records }, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `MedTran_Backup_${todayStr(0)}.json`; a.click();
+  markBackup(); showToast('Đã tải bản sao lưu JSON');
+}
+function markBackup() {
+  const now = new Date().toLocaleString('vi-VN');
+  localStorage.setItem(BACKUP_KEY, now);
+  document.getElementById('backupStatus').textContent = 'Sao lưu gần nhất: ' + now;
+}
+function handleImportFile(e) {
+  const f = e.target.files?.[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      if (f.name.endsWith('.json')) {
+        const parsed = JSON.parse(reader.result);
+        const arr = Array.isArray(parsed) ? parsed : (parsed.records || []);
+        if (parsed.groups) groups = [...new Set([...groups, ...parsed.groups])];
+        records = [...arr, ...records]; saveState(); renderAll(); showToast(`Đã nhập ${arr.length} hồ sơ`);
+      } else {
+        const wb = XLSX.read(reader.result, {type:'binary'});
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        const mapped = rows.map((row,i)=>({
+          id:'imp-'+Date.now()+'-'+i, code:row['Mã bệnh án']||`BA-IMP-${i+1}`, name:row['Họ và tên']||'Chưa rõ tên',
+          dob:row['Năm sinh / Tuổi']||'', gender:row['Giới tính']||'Nữ', phone:row['Số điện thoại']||'',
+          group:row['Nhóm danh sách']||groups[0]||'Khám tổng quát', visitDate:row['Ngày khám']||todayStr(0),
+          followupDate:row['Ngày tái khám']||'', status:row['Trạng thái']||'Đang điều trị', diagnosis:row['Chẩn đoán']||'',
+          vitals:row['Sinh hiệu']||'', symptoms:row['Triệu chứng & Tiền sử']||'', treatment:row['Điều trị / Đơn thuốc']||'',
+          note:row['Ghi chú']||'', logs:[{date:todayStr(0),text:'Nhập từ tệp.'}]
+        }));
+        records = [...mapped, ...records]; saveState(); renderAll(); showToast(`Đã nhập ${mapped.length} hồ sơ`);
+      }
+    } catch { showToast('Không thể đọc tệp'); }
+    e.target.value = '';
+  };
+  if (f.name.endsWith('.json')) reader.readAsText(f, 'utf-8'); else reader.readAsBinaryString(f);
+}
+function loadSampleOnce() {
+  const samples = [
+    {id:'s1',code:'BA-2026-001',name:'Trần Thị Hồng Nhung',dob:'1976 (50t)',gender:'Nữ',phone:'0903 412 889',group:'Tim mạch - Huyết áp',visitDate:todayStr(-10),followupDate:todayStr(-1),status:'Tái khám',diagnosis:'Tăng huyết áp độ 1',vitals:'140/86 mmHg, 75 bpm',symptoms:'Đau đầu nhẹ',treatment:'Amlodipine 5mg x 1v/ngày',note:'Nhắc kiểm tra HA',logs:[{date:todayStr(-10),text:'Khởi trị'}]},
+    {id:'s2',code:'BA-2026-002',name:'Lê Văn Quốc Bảo',dob:'1984 (42t)',gender:'Nam',phone:'0918 774 210',group:'Nội tiết - Chuyển hóa',visitDate:todayStr(-6),followupDate:todayStr(4),status:'Đang điều trị',diagnosis:'Đái tháo đường type 2',vitals:'126/78 mmHg, 80 bpm',symptoms:'Khát nhẹ',treatment:'Metformin XR 500mg',note:'Mang HbA1c',logs:[{date:todayStr(-6),text:'Khởi trị'}]}
+  ];
+  records = [...samples, ...records]; saveState(); renderAll(); showToast('Đã nạp hồ sơ mẫu kiểm thử');
+}
+loadState(); renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /benh_an_bs_vo_thi_thuy_tran.html
+Sitemap: https://htbachon12-dotcom.github.io/medtran/sitemap.xml
